@@ -1,0 +1,10 @@
+PRÁCTICA SEMANA 12 – CARPETA BASE 
+
+1. Descargue esta carpeta y ábrala en VS Code (Archivo > Abrir carpeta).
+2. Ya contiene la página public/index.html, sus estilos y un public/js/app.js casi vacío.
+3. Siga las Partes 2 a 7 de las láminas: usted crea package.json, src/db.js,
+   src/rutas/productos.js y server.js, y completa public/js/app.js.
+4. Ejecute con:  npm run dev   y abra  http://localhost:3000  (NO use Live Server).
+
+En clase todos hacen el mismo catálogo de productos.
+En casa repiten los pasos en su proyecto de medio ciclo (Sprint integrador).
