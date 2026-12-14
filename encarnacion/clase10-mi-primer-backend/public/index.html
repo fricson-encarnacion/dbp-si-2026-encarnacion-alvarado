@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Registro de Usuarios</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 40px 15px;
+        }
+
+        .contenedor {
+            max-width: 700px;
+            margin: auto;
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        button {
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .mensaje {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .usuario {
+            background-color: #eef2f5;
+            padding: 15px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .sin-usuarios {
+            color: #777;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="contenedor">
+
+        <h1>Registro de Usuarios</h1>
+
+        <!-- Formulario de registro -->
+        <form id="formularioRegistro">
+
+            <input
+                type="text"
+                id="nombre"
+                placeholder="Nombre completo"
+                aria-label="Nombre completo"
+                required
+            >
+
+            <input
+                type="email"
+                id="correo"
+                placeholder="Correo electrónico"
+                aria-label="Correo electrónico"
+                required
+            >
+
+            <input
+                type="number"
+                id="edad"
+                placeholder="Edad"
+                aria-label="Edad"
+                min="1"
+                max="120"
+                required
+            >
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Contraseña"
+                aria-label="Contraseña"
+                required
+            >
+
+            <button type="submit">
+                Registrar usuario
+            </button>
+
+        </form>
+
+        <!-- Mensajes del sistema -->
+        <div id="mensaje" class="mensaje" role="status"></div>
+
+        <!-- Listado de usuarios registrados -->
+        <h2>Usuarios registrados</h2>
+
+        <div id="listaUsuarios"></div>
+
+    </div>
+
+    <script>
+
+        // Obtener los elementos del formulario
+        const formulario = document.getElementById('formularioRegistro');
+        const mensaje = document.getElementById('mensaje');
+        const listaUsuarios = document.getElementById('listaUsuarios');
+
+        // Enviar los datos al servidor
+        formulario.addEventListener('submit', async function (evento) {
+
+            evento.preventDefault();
+
+            const nombre = document.getElementById('nombre').value;
+            const correo = document.getElementById('correo').value;
+            const edad = Number(document.getElementById('edad').value);
+            const password = document.getElementById('password').value;
+
+            const datosUsuario = {
+                nombre,
+                correo,
+                edad,
+                password
+            };
+
+            try {
+
+                const respuesta = await fetch('/api/usuarios', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(datosUsuario)
+                });
+
+                const resultado = await respuesta.json();
+
+                if (respuesta.ok) {
+
+                    mensaje.style.color = 'green';
+                    mensaje.textContent = resultado.mensaje;
+
+                    formulario.reset();
+
+                    cargarUsuarios();
+
+                } else {
+
+                    mensaje.style.color = 'red';
+                    mensaje.textContent = resultado.mensaje;
+
+                }
+
+            } catch (error) {
+
+                mensaje.style.color = 'red';
+                mensaje.textContent = 'Error al conectar con el servidor';
+
+            }
+
+        });
+
+        // Consultar los usuarios registrados
+        async function cargarUsuarios() {
+
+            try {
+
+                const respuesta = await fetch('/api/usuarios');
+
+                if (!respuesta.ok) {
+                    throw new Error('Error al consultar usuarios');
+                }
+
+                const usuarios = await respuesta.json();
+
+                listaUsuarios.replaceChildren();
+
+                // Mostrar mensaje cuando no existan registros
+                if (usuarios.length === 0) {
+
+                    const aviso = document.createElement('p');
+
+                    aviso.className = 'sin-usuarios';
+                    aviso.textContent = 'No existen usuarios registrados';
+
+                    listaUsuarios.appendChild(aviso);
+
+                    return;
+                }
+
+                // Mostrar cada usuario registrado
+                usuarios.forEach(usuario => {
+
+                    const div = document.createElement('div');
+
+                    div.className = 'usuario';
+
+                    const nombre = document.createElement('strong');
+
+                    nombre.textContent = usuario.nombre;
+
+                    div.append(
+                        nombre,
+                        document.createElement('br'),
+                        'Correo: ' + usuario.correo,
+                        document.createElement('br'),
+                        'Edad: ' + usuario.edad,
+                        document.createElement('br'),
+                        'Fecha: ' + usuario.fecha_registro
+                    );
+
+                    listaUsuarios.appendChild(div);
+
+                });
+
+            } catch (error) {
+
+                listaUsuarios.textContent =
+                    'No se pudieron cargar los usuarios';
+
+            }
+
+        }
+
+        // Cargar los usuarios al abrir la aplicación
+        cargarUsuarios();
+
+    </script>
+
+</body>
+
+</html>
