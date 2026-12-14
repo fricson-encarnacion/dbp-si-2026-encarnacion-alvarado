@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo de productos</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <main>
+    <h1>Catálogo de productos</h1>
+
+    <form id="form-producto">
+      <input type="hidden" id="producto-id">
+      <label for="nombre">Nombre</label>
+      <input type="text" id="nombre" name="nombre" required>
+      <label for="descripcion">Descripción</label>
+      <input type="text" id="descripcion" name="descripcion">
+      <label for="precio">Precio (USD)</label>
+      <input type="number" id="precio" name="precio" required min="0" step="0.01">
+      <button type="submit">Guardar</button>
+    </form>
+
+    <p id="estado" role="status"></p>
+
+    <h2>Productos</h2>
+    <ul id="lista-productos"></ul>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
